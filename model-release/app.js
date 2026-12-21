@@ -4,6 +4,7 @@
   const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
   const NATIVE = typeof window.Android !== 'undefined';
   const MAX_PHOTOS = 3;
+  const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
   const ETH = [
     ['asian', 'Asian'], ['caucasian', 'Caucasian, White'], ['hispanic', 'Hispanic, Latin'],
@@ -373,9 +374,9 @@
       else toast('บันทึกแล้ว: ' + res, 4000);
       return;
     }
-    // browser fallback
+    // web version (iPhone / browser): use the share sheet for both — it has "Save to Files" / "Save Image"
     const blob = new Blob([MRForm.b64ToBytes(b64)], { type: mime });
-    if (share && navigator.canShare && navigator.canShare({ files: [new File([blob], name, { type: mime })] })) {
+    if ((share || IOS) && navigator.canShare && navigator.canShare({ files: [new File([blob], name, { type: mime })] })) {
       navigator.share({ files: [new File([blob], name, { type: mime })] }).catch(() => {});
       return;
     }
@@ -430,6 +431,12 @@
   };
 
   /* ---------------- start ---------------- */
+  if (!NATIVE) {
+    $('#pvHint').textContent = IOS
+      ? 'กด บันทึก/แชร์ แล้วเลือก "บันทึกไปยังแอปไฟล์" หรือ "บันทึกภาพ" หรือส่งเข้า LINE ได้เลย'
+      : 'ไฟล์ที่บันทึกจะอยู่ในโฟลเดอร์ดาวน์โหลดของเครื่อง';
+    if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   stack.push(['vHome', 'Model Release']);
   renderList();

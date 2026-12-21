@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Model Release</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#eceef2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Model Release">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
 <style>
 :root{--tx:#2b2d38;--mu:#7d8193;--rd:#d65a6e;--ok:#3f9f74;--ink:#1d2f8c;
   --lav:#b9b8f5;--lav2:#dcdcfd;--mint:#bfe8cf;--mint2:#e4f6ea;--peach:#ffc9a0;--peach2:#ffe6d2;--pink:#f5b8d6;--pink2:#fde0ee;
@@ -12,7 +20,7 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{min-height:100%}
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tx);font-size:15px;
-  background:#eceef2;background-image:radial-gradient(60% 40% at 0% 0%,rgba(185,184,245,.45),transparent 70%),radial-gradient(50% 35% at 100% 30%,rgba(245,184,214,.38),transparent 70%),radial-gradient(60% 40% at 20% 100%,rgba(191,232,207,.45),transparent 70%),radial-gradient(50% 30% at 100% 100%,rgba(255,201,160,.35),transparent 70%);background-attachment:fixed}
+  background:#eceef2;background-image:radial-gradient(60% 40% at 0% 0%,rgba(185,184,245,.45),transparent 70%),radial-gradient(50% 35% at 100% 30%,rgba(245,184,214,.38),transparent 70%),radial-gradient(60% 40% at 20% 100%,rgba(191,232,207,.45),transparent 70%),radial-gradient(50% 30% at 100% 100%,rgba(255,201,160,.35),transparent 70%);background-attachment:fixed;padding-top:env(safe-area-inset-top)}
 /* glass mixin */
 .glass,header,.card,.item,.bbar,.chip,input[type=text],input[type=tel],input[type=email],input[type=date],input[type=search],textarea,.sig,.ph.add,#toast{
   background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:1.5px solid var(--edge);box-shadow:var(--gsh)}
@@ -190,7 +198,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--lav);box-shadow:inset
     <button class="btn sec" id="sharePdf">↗︎ แชร์ PDF</button>
     <button class="btn pk" id="shareJpg">↗︎ แชร์ JPG</button>
   </div>
-  <p class="hint" style="margin-top:10px">ไฟล์ที่บันทึกจะอยู่ในโฟลเดอร์ Download/ModelRelease ของเครื่อง</p>
+  <p class="hint" id="pvHint" style="margin-top:10px">ไฟล์ที่บันทึกจะอยู่ในโฟลเดอร์ Download/ModelRelease ของเครื่อง</p>
 </section>
 
 <!-- SETTINGS -->
@@ -218,7 +226,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--lav);box-shadow:inset
     <button class="btn gh blk" id="restoreBtn">⬆︎ นำเข้าข้อมูลสำรอง</button>
     <input type="file" id="pickJson" accept="application/json,.json,*/*" hidden>
   </div>
-  <p class="hint" style="text-align:center">Model Release v1.1 · ใช้งานออฟไลน์ ไม่มีค่าใช้จ่ายรายเดือน</p>
+  <p class="hint" style="text-align:center">Model Release v1.2 · ใช้งานออฟไลน์ ไม่มีค่าใช้จ่ายรายเดือน</p>
 </section>
 
 <div class="bbar" id="editBar">

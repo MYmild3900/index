@@ -16,8 +16,8 @@ android {
         applicationId 'th.modelrelease.app'
         minSdk 24
         targetSdk 34
-        versionCode 2
-        versionName '1.1'
+        versionCode 3
+        versionName '1.2'
     }
 
     signingConfigs {
@@ -36,6 +36,11 @@ android {
             minifyEnabled false
             signingConfig ksFile.exists() ? signingConfigs.release : signingConfigs.debug
         }
+    }
+
+    // The app's screens live in /model-release at the repo root, shared with the iPhone (web) version.
+    sourceSets {
+        main.assets.srcDirs = ['../../model-release']
     }
 
     compileOptions {
