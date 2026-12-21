@@ -113,9 +113,51 @@ input:focus,textarea:focus{outline:none;border-color:var(--lav);box-shadow:inset
 #busy{position:fixed;inset:0;z-index:40;background:rgba(236,238,242,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;font-weight:700;color:#6c6ad8}
 #busy.on{display:flex}
 .sub{display:none;margin:9px 0 0 22px}.sub.on{display:flex}
+
+/* segmented control */
+.seg{display:flex;gap:4px;padding:4px;border-radius:22px;background:rgba(255,255,255,.45);border:1.5px solid var(--edge);box-shadow:inset 0 2px 5px rgba(110,115,150,.14)}
+.seg button{flex:1;font:inherit;font-weight:600;font-size:14px;color:var(--mu);border:0;background:none;padding:9px 6px;border-radius:18px;transition:all .15s}
+.seg button.on{color:var(--tx);background:linear-gradient(180deg,#fff,var(--lav2));box-shadow:inset 0 1.5px 0 #fff,0 4px 10px -4px rgba(120,118,220,.5)}
+.lbl{display:block;font-size:12.5px;color:var(--mu);margin:0 0 5px 12px}
+.fgap{margin-bottom:12px}
+/* stats + filters */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.stat{text-align:center;border-radius:20px;padding:10px 4px}
+.stat b{display:block;font-size:24px;line-height:1.2}
+.stat small{color:var(--mu);font-size:12px}
+.stat.s b{color:var(--ok)}.stat.d b{color:#d68a2b}
+.filters{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 10px;margin:0 -2px 2px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.filters .chip{flex:none;font-weight:600;color:var(--mu)}
+.filters .chip.on{color:var(--tx);background:linear-gradient(180deg,#fff,var(--lav2));border-color:#fff}
+/* cards */
+.item{flex-direction:column;align-items:stretch;gap:6px;padding:12px 14px}
+.item .top{display:flex;align-items:center;gap:6px}
+.tag{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:10px;border:1.5px solid #fff;background:linear-gradient(180deg,#fff,var(--lav2));color:#4b49b5}
+.tag.p{background:linear-gradient(180deg,#fff,var(--peach2));color:#a65a1c}
+.tag.l{background:rgba(255,255,255,.6);color:var(--mu)}
+.item .top .badge{margin-left:auto}
+.item .row2{display:flex;gap:12px;align-items:center}
+.item .meta{display:block;color:var(--mu);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acts{display:flex;justify-content:flex-end;gap:4px;border-top:1px solid rgba(160,160,200,.25);padding-top:6px;margin-top:2px}
+.acts button{font:inherit;font-size:13.5px;font-weight:600;border:0;background:none;padding:7px 10px;border-radius:14px;color:#4b49b5}
+.acts button:active{background:rgba(185,184,245,.3)}
+.acts button.dl{color:var(--rd)}
+/* new-document sheet */
+#newModal{justify-content:flex-end}
+.sheet{margin:0 10px calc(12px + env(safe-area-inset-bottom));border-radius:30px;padding:18px;background:rgba(255,255,255,.82);border:1.5px solid #fff;box-shadow:0 20px 50px -10px rgba(90,95,130,.45)}
+.sheet h3{font-size:17px;margin-bottom:14px}
+.opt2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.opt2 button{font:inherit;text-align:left;padding:14px;border-radius:22px;border:1.5px solid #fff;background:rgba(255,255,255,.55);box-shadow:var(--gsh);color:var(--tx)}
+.opt2 button b{display:block;font-size:15px}.opt2 button small{color:var(--mu);font-size:12px}
+.opt2 button.on{background:linear-gradient(180deg,#fff,var(--lav2));outline:2px solid var(--lav)}
+.opt2 button .ic{font-size:24px;display:block;margin-bottom:4px}
+[data-for]{display:none}
+body[data-type=model] [data-for=model],body[data-type=property] [data-for=property]{display:revert}
+body[data-type=model] span[data-for=model],body[data-type=property] span[data-for=property]{display:inline}
 </style>
 </head>
-<body>
+<body data-type="model">
 <header>
   <button id="backBtn" style="visibility:hidden" aria-label="กลับ">‹</button>
   <h1 id="title">Model Release</h1>
@@ -124,8 +166,20 @@ input:focus,textarea:focus{outline:none;border-color:var(--lav);box-shadow:inset
 
 <!-- HOME -->
 <section id="vHome" class="view on">
-  <input type="search" id="q" class="search" placeholder="🔍 ค้นหาชื่อนางแบบ / งาน / วันที่">
-  <p class="hint" style="margin:-4px 0 10px 12px">💡 ปัดการ์ดไปทางซ้ายหรือขวาเพื่อลบ</p>
+  <input type="search" id="q" class="search" placeholder="🔍 ค้นหาโปรเจกต์ / ชื่อ / สถานที่">
+  <div class="stats">
+    <div class="stat glass"><b id="stAll">0</b><small>เอกสารทั้งหมด</small></div>
+    <div class="stat glass s"><b id="stSigned">0</b><small>เซ็นแล้ว</small></div>
+    <div class="stat glass d"><b id="stDraft">0</b><small>ร่าง</small></div>
+  </div>
+  <div class="filters" id="filters">
+    <button class="chip on" data-f="all">ทั้งหมด</button>
+    <button class="chip" data-f="model">Model Release</button>
+    <button class="chip" data-f="property">Property Release</button>
+    <button class="chip" data-f="signed">เซ็นแล้ว</button>
+    <button class="chip" data-f="draft">ร่าง</button>
+  </div>
+  <p class="hint" style="margin:0 0 10px 12px">💡 ปัดการ์ดไปทางซ้ายหรือขวาเพื่อลบ</p>
   <div id="list"></div>
   <button class="btn fab" id="newBtn">＋ ใบใหม่</button>
 </section>
@@ -133,65 +187,85 @@ input:focus,textarea:focus{outline:none;border-color:var(--lav);box-shadow:inset
 <!-- EDIT -->
 <section id="vEdit" class="view">
   <div class="card">
-    <h2>📷 รูปนางแบบ <small>(Visual reference — สูงสุด 3 รูป)</small></h2>
+    <h2>📄 เอกสาร</h2>
+    <span class="lbl">ประเภท</span>
+    <div class="seg fgap" data-seg="type"><button data-v="model">👤 Model Release</button><button data-v="property">🏠 Property Release</button></div>
+    <span class="lbl">ภาษาของสัญญา</span>
+    <div class="seg fgap" data-seg="lang"><button data-v="th">ภาษาไทย</button><button data-v="en">English</button></div>
+    <label class="f"><span>ชื่อโปรเจกต์ / งาน</span><input type="text" data-k="project" placeholder="เช่น แคมเปญโฆษณากาแฟ Summer 2026"></label>
+  </div>
+
+  <div class="card">
+    <h2><span data-for="model">📷 รูปนางแบบ</span><span data-for="property">📷 รูปสถานที่</span> <small>(สูงสุด 3 รูป)</small></h2>
     <div class="photos" id="photos"></div>
     <input type="file" id="pickImg" accept="image/*" multiple hidden>
   </div>
 
+  <div class="card" data-for="property">
+    <h2>🏠 ข้อมูลสถานที่ / ทรัพย์สิน</h2>
+    <label class="f"><span>ชื่อสถานที่</span><input type="text" data-k="propName" placeholder="เช่น คาเฟ่บ้านไม้ขาว"></label>
+    <label class="f"><span>ที่ตั้งสถานที่</span><input type="text" data-k="propAddr" placeholder="เช่น 88 ซอยเจริญกรุง 32 กรุงเทพฯ"></label>
+  </div>
+
   <div class="card">
-    <h2>👤 Model Information</h2>
-    <label class="f"><span>Name (print) — ชื่อ-นามสกุล</span><input type="text" data-k="modelName" placeholder="Miss Firstname Lastname"></label>
-    <label class="f"><span>Date of Birth — วันเกิด</span><input type="date" data-k="dob"></label>
-    <div id="minorWarn" class="warn" style="display:none">อายุต่ำกว่า 18 ปี — ต้องให้ผู้ปกครองกรอกชื่อ (Parent Name) และเซ็นแทน</div>
-    <span class="hint">Gender — เพศ</span>
-    <div class="chips" style="margin-top:4px">
-      <label class="chip"><input type="radio" name="gender" value="male"> male</label>
-      <label class="chip"><input type="radio" name="gender" value="female"> female</label>
+    <h2><span data-for="model">👤 ข้อมูลนางแบบ (Model)</span><span data-for="property">🔑 เจ้าของสถานที่ (Owner)</span></h2>
+    <label class="f"><span>ชื่อ-นามสกุล</span><input type="text" data-k="modelName"></label>
+    <label class="f"><span>วันเกิด</span><input type="date" data-k="dob"></label>
+    <div data-for="model">
+      <span class="lbl">เพศ</span>
+      <div class="chips" style="margin-bottom:12px">
+        <label class="chip"><input type="radio" name="gender" value="male"> ชาย</label>
+        <label class="chip"><input type="radio" name="gender" value="female"> หญิง</label>
+      </div>
     </div>
-  </div>
-
-  <div class="card">
-    <h2>🏠 Model (or Parent*) Information</h2>
-    <label class="f"><span>Residence Address — ที่อยู่</span><input type="text" data-k="addr1"></label>
+    <label class="f"><span>ที่อยู่</span><input type="text" data-k="addr1"></label>
     <label class="f"><span>ที่อยู่ (บรรทัด 2)</span><input type="text" data-k="addr2"></label>
-    <div class="row"><label class="f"><span>City — อำเภอ/เมือง</span><input type="text" data-k="city"></label>
-      <label class="f"><span>State/Province — จังหวัด</span><input type="text" data-k="state"></label></div>
-    <div class="row"><label class="f"><span>Country — ประเทศ</span><input type="text" data-k="country"></label>
-      <label class="f"><span>Zip/Postal Code</span><input type="tel" data-k="zip"></label></div>
-    <label class="f"><span>Phone — โทรศัพท์</span><input type="tel" data-k="phone" placeholder="+66..."></label>
-    <label class="f"><span>Email</span><input type="email" data-k="email"></label>
-    <label class="f"><span>Parent Name — ชื่อผู้ปกครอง (กรณีนางแบบอายุต่ำกว่า 18)</span><input type="text" data-k="parentName"></label>
+    <div class="row"><label class="f"><span>อำเภอ/เขต</span><input type="text" data-k="city"></label>
+      <label class="f"><span>จังหวัด</span><input type="text" data-k="state"></label></div>
+    <div class="row"><label class="f"><span>ประเทศ</span><input type="text" data-k="country"></label>
+      <label class="f"><span>รหัสไปรษณีย์</span><input type="tel" data-k="zip"></label></div>
+    <label class="f"><span>โทรศัพท์</span><input type="tel" data-k="phone" placeholder="08x-xxx-xxxx"></label>
+    <label class="f"><span>อีเมล</span><input type="email" data-k="email"></label>
   </div>
 
-  <div class="card">
-    <h2>🌏 Ethnicity <small>(ไม่บังคับ)</small></h2>
+  <div class="card" data-for="model" id="guardCard">
+    <h2>👪 ผู้ปกครอง <small>(กรณีนางแบบอายุต่ำกว่า 18 ปี)</small></h2>
+    <div id="minorWarn" class="warn" style="display:none">นางแบบอายุต่ำกว่า 18 ปี — ต้องมีชื่อและลายเซ็นผู้ปกครอง</div>
+    <label class="f"><span>ชื่อผู้ปกครอง</span><input type="text" data-k="parentName"></label>
+    <label class="f"><span>ความสัมพันธ์</span><input type="text" data-k="guardianRelation" placeholder="เช่น มารดา / บิดา"></label>
+    <span class="lbl">ลายเซ็นผู้ปกครอง</span>
+    <div class="sig" data-sig="guardian">แตะเพื่อเซ็นชื่อ</div>
+  </div>
+
+  <div class="card" data-for="model">
+    <h2>🌏 เชื้อชาติ <small>(ไม่บังคับ — ใช้ในฟอร์มมาตรฐาน)</small></h2>
     <div class="chips" id="ethChips"></div>
     <div class="chips sub" id="asianSub"></div>
-    <label class="f" style="margin-top:10px"><span>Other — อื่นๆ</span><input type="text" data-k="ethOther"></label>
+    <label class="f" style="margin-top:10px"><span>อื่นๆ</span><input type="text" data-k="ethOther"></label>
   </div>
 
   <div class="card">
-    <h2>✍️ ลายเซ็นนางแบบ <small>(Model / Parent)</small></h2>
+    <h2>✍️ <span data-for="model">ลายเซ็นนางแบบ</span><span data-for="property">ลายเซ็นเจ้าของสถานที่</span></h2>
     <div class="sig" data-sig="model">แตะเพื่อเซ็นชื่อ</div>
-    <label class="f"><span>Date signed — วันที่เซ็น</span><input type="date" data-k="modelDate"></label>
+    <label class="f"><span>วันที่ลงนาม</span><input type="date" data-k="modelDate"></label>
   </div>
 
   <div class="card">
-    <h2>📸 Photographer / Filmmaker</h2>
-    <label class="f"><span>Name (print) — ชื่อช่างภาพ</span><input type="text" data-k="photoName"></label>
+    <h2>📸 ช่างภาพ</h2>
+    <label class="f"><span>ชื่อช่างภาพ</span><input type="text" data-k="photoName"></label>
     <div class="sig" data-sig="photographer">แตะเพื่อเซ็นชื่อ</div>
-    <label class="f"><span>Date signed — วันที่เซ็น</span><input type="date" data-k="photoDate"></label>
-    <label class="f"><span>Shoot Date — วันที่ถ่าย</span><input type="date" data-k="shootDate"></label>
-    <label class="f"><span>Shoot Country &amp; Region/State — สถานที่ถ่าย</span><input type="text" data-k="shootPlace" placeholder="Lampang, Thailand"></label>
-    <label class="f"><span>Shoot Description/Ref. — รายละเอียดงาน</span><input type="text" data-k="shootDesc" placeholder="Portrait beauty fashion"></label>
+    <label class="f"><span>วันที่ลงนาม</span><input type="date" data-k="photoDate"></label>
+    <label class="f"><span>วันที่ถ่าย</span><input type="date" data-k="shootDate"></label>
+    <label class="f"><span>สถานที่ถ่าย</span><input type="text" data-k="shootPlace" placeholder="เช่น สตูดิโอ ซอย 4 กรุงเทพฯ"></label>
+    <label class="f"><span>รายละเอียดงาน</span><input type="text" data-k="shootDesc" placeholder="เช่น ถ่ายภาพนิ่งและวิดีโอสำหรับโฆษณาออนไลน์"></label>
   </div>
 
   <div class="card">
-    <h2>👥 Witness — พยาน</h2>
-    <label class="f"><span>Name (print) — ชื่อพยาน</span><input type="text" data-k="witnessName"></label>
+    <h2>👥 พยาน <small>(ไม่บังคับ)</small></h2>
+    <label class="f"><span>ชื่อพยาน</span><input type="text" data-k="witnessName"></label>
     <div class="sig" data-sig="witness">แตะเพื่อเซ็นชื่อ</div>
-    <label class="f"><span>Date — วันที่</span><input type="date" data-k="witnessDate"></label>
-    <div class="hint">พยานต้องบรรลุนิติภาวะ และไม่ใช่ตัวนางแบบเอง</div>
+    <label class="f"><span>วันที่</span><input type="date" data-k="witnessDate"></label>
+    <div class="hint">พยานต้องบรรลุนิติภาวะ และไม่ใช่ผู้ให้ความยินยอมเอง</div>
   </div>
 
   <button class="btn rd blk" id="delBtn">🗑 ลบใบนี้</button>
@@ -199,6 +273,10 @@ input:focus,textarea:focus{outline:none;border-color:var(--lav);box-shadow:inset
 
 <!-- PREVIEW -->
 <section id="vPreview" class="view">
+  <div id="layoutBox" class="fgap">
+    <span class="lbl">รูปแบบ PDF</span>
+    <div class="seg" data-seg="layout"><button data-v="standard">ฟอร์มมาตรฐาน</button><button data-v="doc">แบบเอกสาร</button></div>
+  </div>
   <img id="pvImg" alt="preview">
   <div class="grid2">
     <button class="btn" id="savePdf">⬇︎ บันทึก PDF</button>
@@ -206,40 +284,66 @@ input:focus,textarea:focus{outline:none;border-color:var(--lav);box-shadow:inset
     <button class="btn sec" id="sharePdf">↗︎ แชร์ PDF</button>
     <button class="btn pk" id="shareJpg">↗︎ แชร์ JPG</button>
   </div>
+  <button class="btn gh blk" id="pvEdit">✏️ แก้ไขใบนี้</button>
   <p class="hint" id="pvHint" style="margin-top:10px">ไฟล์ที่บันทึกจะอยู่ในโฟลเดอร์ Download/ModelRelease ของเครื่อง</p>
 </section>
 
 <!-- SETTINGS -->
 <section id="vSettings" class="view">
   <div class="card">
+    <h2>📄 ค่าเริ่มต้นเอกสาร</h2>
+    <span class="lbl">ภาษาของสัญญา</span>
+    <div class="seg fgap" data-sset="lang"><button data-v="th">ภาษาไทย</button><button data-v="en">English</button></div>
+    <span class="lbl">รูปแบบ PDF (ใบ Model)</span>
+    <div class="seg fgap" data-sset="layout"><button data-v="standard">ฟอร์มมาตรฐาน</button><button data-v="doc">แบบเอกสาร</button></div>
+  </div>
+  <div class="card">
     <h2>📸 ค่าเริ่มต้นช่างภาพ</h2>
     <p class="hint" style="margin:-4px 0 10px">กรอกครั้งเดียว — ใบใหม่ทุกใบจะใส่ให้อัตโนมัติ</p>
-    <label class="f"><span>ชื่อช่างภาพ (Name print)</span><input type="text" data-s="photoName"></label>
-    <span class="hint">ลายเซ็นช่างภาพ</span>
-    <div class="sig" data-ssig="photoSig" style="margin-top:4px">แตะเพื่อเซ็นชื่อ</div>
-    <label class="f"><span>สถานที่ถ่ายประจำ (Shoot Country &amp; Region)</span><input type="text" data-s="shootPlace"></label>
-    <label class="f"><span>รายละเอียดงานประจำ (Shoot Description)</span><input type="text" data-s="shootDesc"></label>
-    <label class="f"><span>ประเทศเริ่มต้นของนางแบบ</span><input type="text" data-s="country"></label>
+    <label class="f"><span>ชื่อช่างภาพ</span><input type="text" data-s="photoName"></label>
+    <span class="lbl">ลายเซ็นช่างภาพ</span>
+    <div class="sig" data-ssig="photoSig">แตะเพื่อเซ็นชื่อ</div>
+    <label class="f"><span>สถานที่ถ่ายประจำ</span><input type="text" data-s="shootPlace"></label>
+    <label class="f"><span>รายละเอียดงานประจำ</span><input type="text" data-s="shootDesc"></label>
+    <label class="f"><span>ประเทศเริ่มต้น</span><input type="text" data-s="country"></label>
   </div>
   <div class="card">
     <h2>👥 พยานประจำ</h2>
     <label class="f"><span>ชื่อพยาน</span><input type="text" data-s="witnessName"></label>
-    <span class="hint">ลายเซ็นพยาน</span>
-    <div class="sig" data-ssig="witnessSig" style="margin-top:4px">แตะเพื่อเซ็นชื่อ</div>
+    <span class="lbl">ลายเซ็นพยาน</span>
+    <div class="sig" data-ssig="witnessSig">แตะเพื่อเซ็นชื่อ</div>
   </div>
   <div class="card">
     <h2>💾 สำรองข้อมูล</h2>
     <p class="hint" style="margin:-4px 0 6px">ข้อมูลทั้งหมดเก็บในเครื่องนี้เท่านั้น ถ้าลบแอปข้อมูลจะหาย — ควรสำรองไว้เป็นระยะ</p>
-    <button class="btn sec blk" id="backupBtn">⬇︎ สำรองข้อมูลทั้งหมด (.json)</button>
+    <button class="btn pch blk" id="backupBtn">⬇︎ สำรองข้อมูลทั้งหมด (.json)</button>
     <button class="btn gh blk" id="restoreBtn">⬆︎ นำเข้าข้อมูลสำรอง</button>
     <input type="file" id="pickJson" accept="application/json,.json,*/*" hidden>
   </div>
-  <p class="hint" style="text-align:center">Model Release v1.3 · ใช้งานออฟไลน์ ไม่มีค่าใช้จ่ายรายเดือน</p>
+  <p class="hint" style="text-align:center">Model Release v1.4 · ใช้งานออฟไลน์ ไม่มีค่าใช้จ่ายรายเดือน</p>
 </section>
 
 <div class="bbar" id="editBar">
   <button class="btn sec" id="saveBtn">💾 บันทึก</button>
   <button class="btn" id="exportBtn">📄 ดูใบ &amp; ส่งออก</button>
+</div>
+
+<!-- new document sheet -->
+<div class="modal" id="newModal">
+  <div class="sheet">
+    <h3>สร้างเอกสารใหม่</h3>
+    <span class="lbl">ประเภท</span>
+    <div class="opt2" id="nType">
+      <button data-v="model"><span class="ic">👤</span><b>Model Release</b><small>ยินยอมให้ใช้ภาพบุคคล</small></button>
+      <button data-v="property"><span class="ic">🏠</span><b>Property Release</b><small>ยินยอมให้ใช้ภาพสถานที่</small></button>
+    </div>
+    <span class="lbl">ภาษาของสัญญา</span>
+    <div class="seg fgap" id="nLang"><button data-v="th">ภาษาไทย</button><button data-v="en">English</button></div>
+    <div class="mbtm" style="padding:6px 0 0">
+      <button class="btn gh" id="nCancel">ยกเลิก</button>
+      <button class="btn" id="nGo">เริ่มกรอก →</button>
+    </div>
+  </div>
 </div>
 
 <!-- signature modal -->
