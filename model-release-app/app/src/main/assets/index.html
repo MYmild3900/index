@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Model Release</title>
+<style>
+:root{--pk:#e7708f;--pk2:#f8d7e0;--bg:#fbf6f0;--card:#fff;--tx:#33302c;--mu:#8a8178;--ln:#e8e0d6;--ok:#2f9e6b;--rd:#d64545;--ink:#1d2f8c}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);font-size:15px}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;height:54px;padding:0 6px;background:var(--pk);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+header h1{flex:1;font-size:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button{background:none;border:0;color:#fff;font-size:24px;width:42px;height:42px;border-radius:21px}
+header button:active{background:rgba(255,255,255,.2)}
+.view{display:none;padding:12px 12px 110px}
+.view.on{display:block}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.card h2{font-size:15px;color:var(--pk);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.card h2 small{color:var(--mu);font-weight:400;font-size:12px}
+label.f{display:block;margin-bottom:10px}
+label.f>span{display:block;font-size:12.5px;color:var(--mu);margin-bottom:3px}
+input[type=text],input[type=tel],input[type=email],input[type=date],input[type=search],textarea{width:100%;font:inherit;padding:10px 11px;border:1px solid var(--ln);border-radius:10px;background:#fffdfb;color:var(--tx)}
+input:focus,textarea:focus{outline:2px solid var(--pk2);border-color:var(--pk)}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border:1px solid var(--ln);border-radius:20px;background:#fffdfb;font-size:14px}
+.chip input{accent-color:var(--pk);width:17px;height:17px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-weight:600;border:0;border-radius:12px;padding:11px 14px;background:var(--pk);color:#fff}
+.btn:active{filter:brightness(.92)}
+.btn.sec{background:#fff;color:var(--pk);border:1.5px solid var(--pk)}
+.btn.gh{background:#f1ece6;color:var(--tx)}
+.btn.rd{background:#fff;color:var(--rd);border:1.5px solid var(--rd)}
+.btn.blk{display:flex;width:100%;margin-top:8px}
+.hint{font-size:12.5px;color:var(--mu);margin-top:4px}
+.warn{background:#fff4d6;color:#8a5a00;border-radius:10px;padding:8px 10px;font-size:13px;margin-bottom:10px}
+/* list */
+.search{margin-bottom:10px}
+.item{display:flex;gap:12px;align-items:center;background:#fff;border-radius:14px;padding:10px;margin-bottom:9px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.item .th{width:56px;height:56px;border-radius:10px;background:#f1ece6 center/cover;flex:none;display:flex;align-items:center;justify-content:center;font-size:24px;color:#c9bfb3}
+.item .tx{flex:1;min-width:0}
+.item b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item small{color:var(--mu);font-size:12.5px}
+.badge{font-size:11.5px;padding:2px 8px;border-radius:10px;background:#e3f6ec;color:var(--ok);font-weight:600;white-space:nowrap}
+.badge.no{background:#fde8e8;color:var(--rd)}
+.empty{text-align:center;color:var(--mu);padding:60px 20px;line-height:1.7}
+.empty .big{font-size:54px}
+.fab{position:fixed;right:18px;bottom:22px;z-index:6;border-radius:30px;padding:15px 22px;box-shadow:0 4px 14px rgba(231,112,143,.45);font-size:16px}
+/* photos */
+.photos{display:flex;gap:8px;flex-wrap:wrap}
+.ph{position:relative;width:96px;height:124px;border-radius:10px;background:#f1ece6 center/cover}
+.ph button{position:absolute;top:-7px;right:-7px;width:26px;height:26px;border-radius:13px;border:0;background:var(--rd);color:#fff;font-size:15px;line-height:26px}
+.ph.add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px dashed #d9cfc3;background:#fffdfb;color:var(--mu);font-size:12.5px}
+.ph.add span{font-size:26px}
+/* signature fields */
+.sig{display:flex;align-items:center;justify-content:center;height:92px;border:1.5px dashed #d9cfc3;border-radius:12px;background:#fffdfb center/contain no-repeat;color:var(--mu);margin-bottom:6px;font-size:14px}
+.sig.has{border-style:solid;border-color:var(--ln);color:transparent}
+/* bottom bar */
+.bbar{position:fixed;left:0;right:0;bottom:0;z-index:6;display:none;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -2px 8px rgba(0,0,0,.08)}
+.bbar.on{display:flex}.bbar .btn{flex:1}
+/* preview */
+#pvImg{width:100%;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.15);background:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+/* modals */
+.modal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.92);display:none;flex-direction:column}
+.modal.on{display:flex}
+.mtop{display:flex;align-items:center;color:#fff;padding:10px 12px;gap:8px}
+.mtop b{flex:1;font-size:16px}
+#sigWrap{flex:1;margin:0 12px;background:#fff;border-radius:14px;position:relative;overflow:hidden}
+#sigCv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#sigWrap .base{position:absolute;left:8%;right:8%;bottom:28%;border-top:2px solid #ddd;pointer-events:none}
+#sigWrap .base:before{content:"✕";position:absolute;left:-4px;top:-26px;color:#bbb;font-size:18px}
+.mbtm{display:flex;gap:10px;padding:12px 12px calc(14px + env(safe-area-inset-bottom))}
+.mbtm .btn{flex:1}
+#camVid{flex:1;width:100%;min-height:0;object-fit:contain;background:#000}
+.shut{width:72px;height:72px;border-radius:36px;border:5px solid #fff;background:var(--pk);flex:none!important;padding:0}
+.cambar{display:flex;align-items:center;justify-content:space-around;padding:14px 12px calc(18px + env(safe-area-inset-bottom))}
+.cambar .btn{flex:none}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(40,36,32,.92);color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:30;opacity:0;transition:opacity .25s;pointer-events:none;max-width:88vw;text-align:center}
+#toast.on{opacity:1}
+#busy{position:fixed;inset:0;z-index:40;background:rgba(255,255,255,.6);display:none;align-items:center;justify-content:center;font-weight:600;color:var(--pk)}
+#busy.on{display:flex}
+.sub{display:none;margin:8px 0 0 26px}.sub.on{display:flex}
+</style>
+</head>
+<body>
+<header>
+  <button id="backBtn" style="visibility:hidden" aria-label="กลับ">‹</button>
+  <h1 id="title">Model Release</h1>
+  <button id="setBtn" aria-label="ตั้งค่า">⚙︎</button>
+</header>
+
+<!-- HOME -->
+<section id="vHome" class="view on">
+  <input type="search" id="q" class="search" placeholder="🔍 ค้นหาชื่อนางแบบ / งาน / วันที่">
+  <div id="list"></div>
+  <button class="btn fab" id="newBtn">＋ ใบใหม่</button>
+</section>
+
+<!-- EDIT -->
+<section id="vEdit" class="view">
+  <div class="card">
+    <h2>📷 รูปนางแบบ <small>(Visual reference — สูงสุด 3 รูป)</small></h2>
+    <div class="photos" id="photos"></div>
+    <input type="file" id="pickImg" accept="image/*" multiple hidden>
+  </div>
+
+  <div class="card">
+    <h2>👤 Model Information</h2>
+    <label class="f"><span>Name (print) — ชื่อ-นามสกุล</span><input type="text" data-k="modelName" placeholder="Miss Firstname Lastname"></label>
+    <label class="f"><span>Date of Birth — วันเกิด</span><input type="date" data-k="dob"></label>
+    <div id="minorWarn" class="warn" style="display:none">อายุต่ำกว่า 18 ปี — ต้องให้ผู้ปกครองกรอกชื่อ (Parent Name) และเซ็นแทน</div>
+    <span class="hint">Gender — เพศ</span>
+    <div class="chips" style="margin-top:4px">
+      <label class="chip"><input type="radio" name="gender" value="male"> male</label>
+      <label class="chip"><input type="radio" name="gender" value="female"> female</label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🏠 Model (or Parent*) Information</h2>
+    <label class="f"><span>Residence Address — ที่อยู่</span><input type="text" data-k="addr1"></label>
+    <label class="f"><span>ที่อยู่ (บรรทัด 2)</span><input type="text" data-k="addr2"></label>
+    <div class="row"><label class="f"><span>City — อำเภอ/เมือง</span><input type="text" data-k="city"></label>
+      <label class="f"><span>State/Province — จังหวัด</span><input type="text" data-k="state"></label></div>
+    <div class="row"><label class="f"><span>Country — ประเทศ</span><input type="text" data-k="country"></label>
+      <label class="f"><span>Zip/Postal Code</span><input type="tel" data-k="zip"></label></div>
+    <label class="f"><span>Phone — โทรศัพท์</span><input type="tel" data-k="phone" placeholder="+66..."></label>
+    <label class="f"><span>Email</span><input type="email" data-k="email"></label>
+    <label class="f"><span>Parent Name — ชื่อผู้ปกครอง (กรณีนางแบบอายุต่ำกว่า 18)</span><input type="text" data-k="parentName"></label>
+  </div>
+
+  <div class="card">
+    <h2>🌏 Ethnicity <small>(ไม่บังคับ)</small></h2>
+    <div class="chips" id="ethChips"></div>
+    <div class="chips sub" id="asianSub"></div>
+    <label class="f" style="margin-top:10px"><span>Other — อื่นๆ</span><input type="text" data-k="ethOther"></label>
+  </div>
+
+  <div class="card">
+    <h2>✍️ ลายเซ็นนางแบบ <small>(Model / Parent)</small></h2>
+    <div class="sig" data-sig="model">แตะเพื่อเซ็นชื่อ</div>
+    <label class="f"><span>Date signed — วันที่เซ็น</span><input type="date" data-k="modelDate"></label>
+  </div>
+
+  <div class="card">
+    <h2>📸 Photographer / Filmmaker</h2>
+    <label class="f"><span>Name (print) — ชื่อช่างภาพ</span><input type="text" data-k="photoName"></label>
+    <div class="sig" data-sig="photographer">แตะเพื่อเซ็นชื่อ</div>
+    <label class="f"><span>Date signed — วันที่เซ็น</span><input type="date" data-k="photoDate"></label>
+    <label class="f"><span>Shoot Date — วันที่ถ่าย</span><input type="date" data-k="shootDate"></label>
+    <label class="f"><span>Shoot Country &amp; Region/State — สถานที่ถ่าย</span><input type="text" data-k="shootPlace" placeholder="Lampang, Thailand"></label>
+    <label class="f"><span>Shoot Description/Ref. — รายละเอียดงาน</span><input type="text" data-k="shootDesc" placeholder="Portrait beauty fashion"></label>
+  </div>
+
+  <div class="card">
+    <h2>👥 Witness — พยาน</h2>
+    <label class="f"><span>Name (print) — ชื่อพยาน</span><input type="text" data-k="witnessName"></label>
+    <div class="sig" data-sig="witness">แตะเพื่อเซ็นชื่อ</div>
+    <label class="f"><span>Date — วันที่</span><input type="date" data-k="witnessDate"></label>
+    <div class="hint">พยานต้องบรรลุนิติภาวะ และไม่ใช่ตัวนางแบบเอง</div>
+  </div>
+
+  <button class="btn rd blk" id="delBtn">🗑 ลบใบนี้</button>
+</section>
+
+<!-- PREVIEW -->
+<section id="vPreview" class="view">
+  <img id="pvImg" alt="preview">
+  <div class="grid2">
+    <button class="btn" id="savePdf">⬇︎ บันทึก PDF</button>
+    <button class="btn" id="saveJpg">⬇︎ บันทึก JPG</button>
+    <button class="btn sec" id="sharePdf">↗︎ แชร์ PDF</button>
+    <button class="btn sec" id="shareJpg">↗︎ แชร์ JPG</button>
+  </div>
+  <p class="hint" style="margin-top:10px">ไฟล์ที่บันทึกจะอยู่ในโฟลเดอร์ Download/ModelRelease ของเครื่อง</p>
+</section>
+
+<!-- SETTINGS -->
+<section id="vSettings" class="view">
+  <div class="card">
+    <h2>📸 ค่าเริ่มต้นช่างภาพ</h2>
+    <p class="hint" style="margin:-4px 0 10px">กรอกครั้งเดียว — ใบใหม่ทุกใบจะใส่ให้อัตโนมัติ</p>
+    <label class="f"><span>ชื่อช่างภาพ (Name print)</span><input type="text" data-s="photoName"></label>
+    <span class="hint">ลายเซ็นช่างภาพ</span>
+    <div class="sig" data-ssig="photoSig" style="margin-top:4px">แตะเพื่อเซ็นชื่อ</div>
+    <label class="f"><span>สถานที่ถ่ายประจำ (Shoot Country &amp; Region)</span><input type="text" data-s="shootPlace"></label>
+    <label class="f"><span>รายละเอียดงานประจำ (Shoot Description)</span><input type="text" data-s="shootDesc"></label>
+    <label class="f"><span>ประเทศเริ่มต้นของนางแบบ</span><input type="text" data-s="country"></label>
+  </div>
+  <div class="card">
+    <h2>👥 พยานประจำ</h2>
+    <label class="f"><span>ชื่อพยาน</span><input type="text" data-s="witnessName"></label>
+    <span class="hint">ลายเซ็นพยาน</span>
+    <div class="sig" data-ssig="witnessSig" style="margin-top:4px">แตะเพื่อเซ็นชื่อ</div>
+  </div>
+  <div class="card">
+    <h2>💾 สำรองข้อมูล</h2>
+    <p class="hint" style="margin:-4px 0 6px">ข้อมูลทั้งหมดเก็บในเครื่องนี้เท่านั้น ถ้าลบแอปข้อมูลจะหาย — ควรสำรองไว้เป็นระยะ</p>
+    <button class="btn sec blk" id="backupBtn">⬇︎ สำรองข้อมูลทั้งหมด (.json)</button>
+    <button class="btn gh blk" id="restoreBtn">⬆︎ นำเข้าข้อมูลสำรอง</button>
+    <input type="file" id="pickJson" accept="application/json,.json,*/*" hidden>
+  </div>
+  <p class="hint" style="text-align:center">Model Release v1.0 · ใช้งานออฟไลน์ ไม่มีค่าใช้จ่ายรายเดือน</p>
+</section>
+
+<div class="bbar" id="editBar">
+  <button class="btn gh" id="saveBtn">💾 บันทึก</button>
+  <button class="btn" id="exportBtn">📄 ดูใบ &amp; ส่งออก</button>
+</div>
+
+<!-- signature modal -->
+<div class="modal" id="sigModal">
+  <div class="mtop"><b id="sigTitle">เซ็นชื่อ</b><span style="font-size:12.5px;opacity:.7">หมุนจอแนวนอนได้</span></div>
+  <div id="sigWrap"><div class="base"></div><canvas id="sigCv"></canvas></div>
+  <div class="mbtm">
+    <button class="btn gh" id="sigCancel">ยกเลิก</button>
+    <button class="btn sec" id="sigClear">ล้าง</button>
+    <button class="btn" id="sigOk">✔︎ ตกลง</button>
+  </div>
+</div>
+
+<!-- camera modal -->
+<div class="modal" id="camModal">
+  <video id="camVid" playsinline autoplay muted></video>
+  <div class="cambar">
+    <button class="btn gh" id="camClose">ปิด</button>
+    <button class="btn shut" id="camShot" aria-label="ถ่าย"></button>
+    <button class="btn gh" id="camFlip">🔄 สลับกล้อง</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="busy">กำลังสร้างไฟล์…</div>
+
+<script src="form.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
