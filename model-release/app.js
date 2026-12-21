@@ -129,16 +129,67 @@
     el.innerHTML = rows.map((r) => {
       const ok = r.sig && r.sig.model;
       const th = r.photos && r.photos[0] ? ' style="background-image:url(' + r.photos[0] + ')">' : '>👤';
-      return '<div class="item" data-id="' + r.id + '"><div class="th"' + th + '</div><div class="tx"><b>' + esc(r.modelName || '(ยังไม่ใส่ชื่อ)') + '</b><small>' +
+      return '<div class="sw" data-id="' + r.id + '"><button class="del l" data-del>🗑<span>ลบ</span></button><button class="del r" data-del>🗑<span>ลบ</span></button>' +
+        '<div class="item"><div class="th"' + th + '</div><div class="tx"><b>' + esc(r.modelName || '(ยังไม่ใส่ชื่อ)') + '</b><small>' +
         esc(MRForm.fmtDate(r.shootDate) || '-') + (r.shootDesc ? ' · ' + esc(r.shootDesc) : '') + '</small></div>' +
-        '<span class="badge' + (ok ? '' : ' no') + '">' + (ok ? 'เซ็นแล้ว' : 'ยังไม่เซ็น') + '</span></div>';
+        '<span class="badge' + (ok ? '' : ' no') + '">' + (ok ? 'เซ็นแล้ว' : 'ยังไม่เซ็น') + '</span></div></div>';
     }).join('');
   }
   $('#q').oninput = renderList;
+
+  /* swipe a card left or right to reveal its delete button */
+  const OPEN = 96;
+  let sw = null, openSw = null, justSwiped = false;
+  function setX(el, x, anim) {
+    const it = $('.item', el);
+    it.style.transition = anim ? 'transform .22s ease' : 'none';
+    it.style.transform = x ? 'translateX(' + x + 'px)' : '';
+    el.dataset.dir = x < 0 ? 'r' : x > 0 ? 'l' : '';
+  }
+  function closeOpen() { if (openSw) { setX(openSw, 0, true); openSw = null; } }
+  $('#list').addEventListener('pointerdown', (e) => {
+    const el = e.target.closest('.sw'); if (!el || e.target.closest('[data-del]')) return;
+    if (openSw && openSw !== el) closeOpen();
+    const base = openSw === el ? (el.dataset.dir === 'r' ? -OPEN : OPEN) : 0;
+    sw = { el, x0: e.clientX, y0: e.clientY, base, dx: 0, on: false };
+  });
+  $('#list').addEventListener('pointermove', (e) => {
+    if (!sw) return;
+    const dx = e.clientX - sw.x0, dy = e.clientY - sw.y0;
+    if (!sw.on) {
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; }
+      if (Math.abs(dx) < 10) return;
+      sw.on = true;
+    }
+    let x = sw.base + dx;
+    if (Math.abs(x) > OPEN) x = Math.sign(x) * (OPEN + (Math.abs(x) - OPEN) * 0.3);
+    sw.dx = dx; setX(sw.el, x, false);
+  });
+  const endSwipe = () => {
+    if (!sw) return;
+    if (sw.on) {
+      justSwiped = true; setTimeout(() => { justSwiped = false; }, 50);
+      const x = sw.base + sw.dx;
+      if (Math.abs(x) > OPEN / 2) { setX(sw.el, Math.sign(x) * OPEN, true); openSw = sw.el; }
+      else { setX(sw.el, 0, true); if (openSw === sw.el) openSw = null; }
+    }
+    sw = null;
+  };
+  $('#list').addEventListener('pointerup', endSwipe);
+  $('#list').addEventListener('pointercancel', endSwipe);
   $('#list').onclick = async (e) => {
-    const it = e.target.closest('.item'); if (!it) return;
+    if (justSwiped) return;
+    const el = e.target.closest('.sw'); if (!el) return;
     const rows = await dbAll();
-    const r = rows.find((x) => x.id === it.dataset.id);
+    const r = rows.find((x) => x.id === el.dataset.id);
+    if (e.target.closest('[data-del]')) {
+      if (r && confirm('ลบใบของ "' + (r.modelName || 'ไม่มีชื่อ') + '" ถาวร?')) {
+        el.style.transition = 'opacity .2s'; el.style.opacity = '0';
+        await dbDel(r.id); openSw = null; toast('ลบแล้ว'); renderList();
+      } else closeOpen();
+      return;
+    }
+    if (openSw) { closeOpen(); return; }
     if (r) openEditor(r);
   };
 
